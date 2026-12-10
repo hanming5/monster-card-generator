@@ -159,6 +159,20 @@ class FiveEToolsTests(unittest.TestCase):
             minisheet.quick_facts,
         )
 
+    def test_language_and_sense_lists_are_comma_separated(self):
+        raw = creature("Eidolon Scout")
+        raw["senses"] = ["darkvision 60 ft.", "tremorsense 30 ft."]
+        raw["languages"] = ["Common", "the languages the {@creature eidolon|MPMM} knew in life"]
+
+        minisheet = monster_to_minisheet(adapt_5etools_monster(raw))
+
+        self.assertIn("Senses: darkvision 60 ft.", minisheet.quick_facts)
+        self.assertIn("Senses: tremorsense 30 ft.", minisheet.quick_facts)
+        self.assertIn(
+            "Languages: Common, the languages the eidolon knew in life",
+            minisheet.quick_facts,
+        )
+
     def test_fly_only_hover_speed_keeps_the_icon_compact(self):
         raw = creature("Hovering Spirit")
         raw["speed"] = {"fly": {"number": 50,"condition": "(hover)"}}

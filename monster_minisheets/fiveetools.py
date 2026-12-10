@@ -254,6 +254,13 @@ def _defense_parts(value: Any, property_name: str) -> list[str]:
     return parts
 
 
+def _comma_list(value: Any) -> str:
+    """Join a 5etools string list the way a printed stat block does."""
+    return ", ".join(
+        text for item in _as_list(value) if (text := _clean_5etools_markup(str(item)))
+    )
+
+
 def _named_entries(items: Any) -> list[dict[str, str]]:
     result = []
     for item in _as_list(items):
@@ -314,8 +321,8 @@ def adapt_5etools_monster(monster: dict[str, Any]) -> dict[str, Any]:
         "passive_perception": monster.get("passive"),
         "saving_throws": monster.get("save", {}),
         "skills": monster.get("skill", {}),
-        "senses": monster.get("senses", []),
-        "languages": monster.get("languages", []),
+        "senses": _comma_list(monster.get("senses")),
+        "languages": _comma_list(monster.get("languages")),
         "damage_vulnerabilities": _defense_parts(monster.get("vulnerable", []), "vulnerable"),
         "damage_resistances": _defense_parts(monster.get("resist", []), "resist"),
         "damage_immunities": _defense_parts(monster.get("immune", []), "immune"),
